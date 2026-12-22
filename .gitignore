@@ -25,4 +25,4 @@ runs/
 *.pem
 experiments.md
 .DS_Store
-!validation/summary.csv
+*.png
