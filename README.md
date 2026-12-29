@@ -1,3 +1,5 @@
+# Inferring Audience Vote Shares from Elimination Results
+In this team project, I helped model audience vote shares consistent with past eliminations and discussed how rank-based and percentage-based voting rules affected the results.
 # 从淘汰结果反演观众投票
 
 2026 MCM Problem C，团队项目，Honorable Mention。我参与建模和结果讨论。题目给出了 Dancing with the Stars 的评委成绩和淘汰结果，观众票数不可直接观察。我们尝试找出与历史结果相容的投票份额，再固定同一组份额，比较名次制与比例制。
