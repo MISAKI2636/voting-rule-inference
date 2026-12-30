@@ -1,14 +1,18 @@
 # 从淘汰记录估计观众票份额 · 反事实规则比较
 
-**中文摘要**　观众投票未公开，团队利用评委分数和淘汰记录约束可能的投票份额。固定选手、评委分和观众支持率后，分别按比例制与名次制回放比赛，分析评分规则对淘汰人选的影响。
-
-**Abstract**　The team estimated unobserved audience vote shares from judges’ scores and recorded eliminations. Counterfactual replays hold the contestants, scores and estimated votes fixed while switching between percentage-based and rank-based rules. This isolates the mechanical effect of the scoring rule under a fixed-vote assumption.
+观众投票未公开，团队利用评委分数和淘汰记录约束可能的投票份额。固定选手、评委分和观众支持率后，分别按比例制与名次制回放比赛，分析评分规则对淘汰人选的影响。
 
 **2026 MCM Problem C · Honorable Mention**　团队项目，我参与建模与结果讨论。
 
-[票份额反演](src/q1_vote_inversion.py#L371-L410) · [规则对照](src/q2_rule_comparison.py#L175-L204) · [因素分析](src/q3_factor_analysis.py) · [动态评分](src/q4_dynamic_scoring.py) · [探索笔记](notebooks/README.md)
+[团队论文 PDF](docs/paper/team-paper.pdf) · [结果与原图](docs/results.md) · [票份额反演](src/q1_vote_inversion.py#L371-L410) · [规则对照](src/q2_rule_comparison.py#L175-L204) · [因素分析](src/q3_factor_analysis.py) · [动态评分](src/q4_dynamic_scoring.py) · [探索笔记](notebooks/README.md)
 
-## 实验结果 · 计分规则对照
+## 论文结果 · 规则改变了谁被淘汰
+
+![团队论文图 5：比例制与名次制在各赛季淘汰最低观众票、最低评委分选手的频率。](docs/figures/paper-rules.png)
+
+**固定票份额后，两种计分规则呈现不同的淘汰倾向。** 图中比例制更经常淘汰最低观众票选手，名次制通常更经常淘汰最低评委分选手。原图见终稿物理第 16 页／印刷第 12 页图 5；这是反事实规则回放，不能直接推出观众行为的因果变化。[结果定义、统计指标与复现范围](docs/results.md)
+
+## 用代码验证规则
 
 ![同一组合成输入下，比例制淘汰 B，名次制淘汰 D。](docs/figures/voting-rules.png)
 
@@ -59,18 +63,7 @@ print("ABCD"[by_share], "ABCD"[by_rank])
 
 ### 论文报告的结果
 
-论文中的 Metropolis 采样共迭代 12,000 次，舍弃前 3,000 次，每 5 次保留一次。以下为团队论文报告值，尚未用公开脚本复现。
-
-| 指标 | 论文报告值 | 解读 |
-|---|---:|---|
-| 淘汰结果一致率 | 98.4% | 淘汰名单已作为似然的硬约束，只有符合历史记录的样本才被保留。该值衡量一致性，不能解释为独立预测准确率。 |
-| 有效样本量 | 均大于 400 | 考虑自相关后评估 MCMC 采样效率。 |
-| 舞伴差异解释的技术分方差占比 | 11.1% | 来自线性混合模型的方差分解。 |
-| 平均技术分每高 1 分的淘汰风险比 | 约 0.18 | Cox 模型估计的条件关联。 |
-| 技术实力前三选手的挽救率 | 提高 14.92% | 论文对新评分机制的模拟比较。 |
-| 排名与技术实力的相关性 | 提高 2.69% | 论文对新评分机制的模拟比较。 |
-
-团队论文末尾声明使用了 ChatGPT 和 GitHub Copilot。
+终稿式 (19) 的舞伴方差占比约 11.1% 可直接复算；Cox 系数 −1.68 的指数为 0.1864，原文近似写作 0.18。98.4% 是历史淘汰约束下的一致性指标。Top-3 挽救率“提高 14.92%”缺基线，不能确定是相对增幅还是百分点。完整页码、原式及边界见 [论文结果页](docs/results.md)。团队终稿与 AI 使用声明均随仓保留。
 
 ## 代码结构
 
@@ -90,6 +83,6 @@ print("ABCD"[by_share], "ABCD"[by_rank])
 ## 数据与运行
 
 1. 安装[依赖](requirements.txt)，自行取得 COMAP 赛题文件 `2026_MCM_Problem_C_Data.csv`。在数据副本中运行，脚本会生成 CSV 和图表。
-2. 先将四个脚本的 `DATA_DIR` 指向本地数据目录。第一问还需将 `CSV_PATH` 的第二个参数改成文件名，去掉原来的绝对路径。部分脚本导入时会切换工作目录。
+2. 将数据放入仓库根目录的 `data/`，或设置环境变量 `MCM_DATA_DIR`。四个脚本导入时不会切换工作目录；运行产物写入当前目录，请在隔离副本中执行。
 3. 运行 `python src/q1_vote_inversion.py` 生成 `Q1_fan_votes_all_seasons.csv`，再依次运行其余三个脚本。各分析环节的输出分别包括规则对照、选手特征和评分指标。
 4. 在 Jupyter 中查看[早期探索记录](notebooks/README.md)时，按实验段执行。部分单元格重复定义函数，后执行的定义会覆盖先前版本。

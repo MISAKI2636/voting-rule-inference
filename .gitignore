@@ -26,3 +26,6 @@ runs/
 experiments.md
 .DS_Store
 *.png
+
+!/docs/figures/paper-rules.png
+!/docs/figures/paper-season27.png

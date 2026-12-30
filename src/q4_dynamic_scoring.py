@@ -48,7 +48,7 @@ COLORS = {
 # =============================
 # 配置
 # =============================
-DATA_DIR = r"F:\26_1_30_MCMICM"
+DATA_DIR = os.environ.get("MCM_DATA_DIR", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data"))
 SAVE_FIGURES = True
 FIGURE_DIR = "Q4_figures"
 
@@ -271,7 +271,7 @@ def run_backtest(df, df_q1, system, max_week):
                     match = season_q1[(season_q1['Week'] == week) & (season_q1['Contestant'] == name)]
                     if not match.empty:
                         f_share = match['Fan_Share'].values[0]
-                
+
                 judge_totals.append(j_score)
                 fan_shares.append(f_share)
                 valid_names.append(name)

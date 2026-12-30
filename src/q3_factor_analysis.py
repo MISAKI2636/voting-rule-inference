@@ -61,12 +61,10 @@ COLORS = {
 # =============================
 # 配置
 # =============================
-DATA_DIR = r"F:\26_1_30_MCMICM"
+DATA_DIR = os.environ.get("MCM_DATA_DIR", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data"))
 CSV_PATH = os.path.join(DATA_DIR, "2026_MCM_Problem_C_Data.csv")
 Q1_RESULTS_PATH = os.path.join(DATA_DIR, "Q1_fan_votes_all_seasons.csv")
 
-if os.path.exists(DATA_DIR):
-    os.chdir(DATA_DIR)
 
 SAVE_FIGURES = True
 FIGURE_DIR = "Q3_回归_figures"
@@ -649,7 +647,7 @@ def plot_partner_effect(df_contestant, partner_stats):
 
     Key Finding:
     Partner experience has a STRONGER
-    effect on JUDGE SCORES than on 
+    effect on JUDGE SCORES than on
     FAN SHARES, suggesting judges
     recognize technical improvement
     from experienced partners more

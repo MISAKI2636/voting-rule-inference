@@ -72,11 +72,10 @@ COLORS = {
 # 0) 配置参数
 # =============================
 # 请根据实际路径修改
-DATA_DIR = r"F:\26_1_30_MCMICM"  # 数据目录
-CSV_PATH = os.path.join(DATA_DIR, "F:/26_1_30_MCMICM/2026_MCM_Problem_C_Data.csv")
+DATA_DIR = os.environ.get("MCM_DATA_DIR", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data"))  # 数据目录
+CSV_PATH = os.path.join(DATA_DIR, "2026_MCM_Problem_C_Data.csv")
 
 # 切换工作目录
-os.chdir(DATA_DIR)
 
 # 是否保存图片（设为True会保存PNG文件）
 SAVE_FIGURES = True
@@ -622,7 +621,7 @@ def plot_overall_summary(season_stats, overall_correct, overall_total):
     ax6.set_ylabel('Number of Seasons')
     ax6.set_title('Consistency Distribution', fontsize=14, fontweight='bold')
     ax6.legend()
-    
+
     fig.suptitle('Question 1: Fan Vote Estimation - Overall Results',
                  fontsize=16, fontweight='bold', y=0.98)
     plt.tight_layout(rect=[0, 0, 1, 0.96])
