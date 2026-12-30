@@ -1,22 +1,17 @@
-# Original working notebooks
+# 观众投票与淘汰机制的探索记录
 
-These are the **original team notebooks**, preserved verbatim (only renamed for clarity).
-They document the full exploratory process — including experimental variants where later
-cells redefine functions defined earlier. Treat them as a working log; the canonical,
-cleaned implementation lives in [`../src`](../src).
+[项目首页](../README.md) · [整理后的 Python 脚本](../src) · [依赖清单](../requirements.txt)
 
-| Notebook | What it contains |
+五份团队 Notebook 保留了不同阶段的建模尝试。部分方法和 [src](../src) 中的脚本采用不同实现，论文指标的解释见[结果说明](../README.md#论文报告的结果)。
+
+| Notebook | 可核查的内容 |
 |---|---|
-| [`q1_vote_inversion.ipynb`](q1_vote_inversion.ipynb) | Model 1 — construct constraints from weekly score matrices & elimination lists, sample audience vote shares (MCMC), and replay the two rules. Later cells also hold early versions of the Model 3 analysis. |
-| [`q2_rule_comparison.ipynb`](q2_rule_comparison.ipynb) | Model 2 — simulate audience votes and compare the rank-sum vs percentage-sum elimination rules with a counterfactual engine. |
-| [`q3_factor_analysis.ipynb`](q3_factor_analysis.ipynb) | Model 3 — Ridge regression + gradient boosting for partner/contestant feature attribution (sparse partner effects). |
-| [`q3_lmm_cox.ipynb`](q3_lmm_cox.ipynb) | Model 3 (variant) — linear mixed model (LMM) and Cox survival analysis; parses survival duration and event status. |
-| [`q4_dynamic_scoring.ipynb`](q4_dynamic_scoring.ipynb) | Model 4 — dynamic weighted voting system; shares the Model 1 vote-inversion front-end. |
+| [投票反演](q1_vote_inversion.ipynb) | `DWTS_Bayesian_Sampler` 使用 Metropolis-Hastings 采样估计观众份额。后续单元包含区间可视化和规则回放。 |
+| [规则比较](q2_rule_comparison.ipynb) | `DWTSSimulator` 比较淘汰规则，`generate_mock_fan_votes` 生成模拟票数。 |
+| [因素分析](q3_factor_analysis.ipynb) | 岭回归、梯度提升与生存分析等探索，比较舞伴和选手特征。 |
+| [混合效应与生存模型](q3_lmm_cox.ipynb) | 从赛果提取持续时间和淘汰事件，用 `mixedlm` 拟合技术分，用 `phreg` 分析淘汰风险。 |
+| [评分机制探索](q4_dynamic_scoring.ipynb) | 与第一份 Notebook 共享投票采样、规则回放和敏感性分析代码。按周调整观众权重的实现见[动态评分脚本](../src/q4_dynamic_scoring.py#L140-L183)。 |
 
-## Running
+在 Jupyter 中打开相应文件，按单元格的读取路径准备 `2026_MCM_Problem_C_Data.csv`。部分工作本重复定义同名函数，建议在独立内核中按实验段运行。原始输出与执行计数已清除。
 
-Open a notebook in Jupyter and place the COMAP dataset `2026_MCM_Problem_C_Data.csv`
-in the working directory. Dependencies are listed in [`../requirements.txt`](../requirements.txt).
-
-> The elimination lists used during sampling can only be used to check **consistency**;
-> to measure predictive power, hold out competition weeks that were not used to build the constraints.
+采样阶段用到的淘汰名单只能用于检查一致性。评估未来比赛周的预测能力，需要另外留出未参与约束构建的周次。

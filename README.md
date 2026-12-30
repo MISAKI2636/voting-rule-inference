@@ -1,41 +1,76 @@
-# 从淘汰结果反演观众投票
+# 从淘汰记录估计观众票份额 · 反事实规则比较
 
-> **团队项目**　MCM Problem C，Honorable Mention。用分层贝叶斯状态空间模型与 MCMC 反演观众票份额。<br>
-> **规则比较**　通过反事实蒙特卡洛模拟比较名次制、比例制和评委复活权，提出结合对数阻尼与时间衰减的评分机制。<br>
-> **选手分析**　用线性混合模型估计技术分，再用 Cox 比例风险模型分析淘汰风险。<br>
-> **我的贡献**　参与建模和结果讨论。个人分工以团队核对为准。<br>
-> **公开范围**　notebooks/ 保留五份早期探索工作本（约束采样、岭回归等）；src/ 是整理后的四问实现脚本。
+**2026 MCM Problem C · Honorable Mention**　团队项目，我参与建模与结果讨论。
 
-## 仓库结构
+比赛公开评委分数和淘汰名单，观众票数不可见。团队用历史淘汰结果约束可能的投票分布，再固定同一组选手、评委分和观众票份额，替换计分规则，比较淘汰人选的变化。
 
-- [src/](src)　整理后的四问实现脚本：[第一问反演](src/q1_vote_inversion.py) · [第二问规则比较](src/q2_rule_comparison.py) · [第三问因子分析](src/q3_factor_analysis.py) · [第四问动态评分](src/q4_dynamic_scoring.py)
-- [notebooks/](notebooks)　五份早期探索工作本，见下方「原始 Notebook」。
+[票份额反演](src/q1_vote_inversion.py#L371-L410) · [规则对照](src/q2_rule_comparison.py#L175-L204) · [因素分析](src/q3_factor_analysis.py) · [动态评分](src/q4_dynamic_scoring.py) · [探索笔记](notebooks/README.md)
 
-## 论文结果
+## 同一组票数下的两种结果
 
-论文使用 Metropolis 采样，共迭代 12,000 次，舍弃前 3,000 次，每 5 次保留一次。反事实模拟固定观众票份额，再替换计分或淘汰规则。
+以下为四名选手的**合成示例**。评委总分恰好为 100。比例制相加两类份额，合计最低者淘汰。名次制相加两项排名，名次和最大者淘汰。
 
-| 论文报告，本仓库未复现 | 指标含义与限制 |
-|---|---|
-| 一致率 98.4% | 反演结果与历史淘汰记录的一致程度。似然函数对淘汰结果设了硬约束，只有与淘汰记录一致的样本才被保留。该指标不能度量独立预测准确率 |
-| 有效样本量均大于 400 | MCMC 后验样本考虑自相关后的有效样本量，用于评估采样效率 |
-| 11.1% | 线性混合模型中，舞伴差异解释的技术分方差占比 |
-| 淘汰风险降至原来的 18% | 按论文正文 Cox 模型的解释，平均技术分每高 1 分，当周淘汰风险比约为 0.18。该估计描述条件关联 |
-| 精英选手挽救率提高 14.92% | 论文在新评分机制下报告的技术实力前三选手挽救率变化 |
-| 相关性提高 2.69% | 论文在新评分机制下报告的排名与技术实力相关性变化 |
+| 选手 | 评委分 | 观众份额 | 比例制合计 | 名次和 |
+|---|---:|---:|---:|---:|
+| A | 30 | 42% | 0.72 | 1 + 1 = 2 |
+| B | 27 | 6% | **0.33** | 2 + 4 = 6 |
+| C | 24 | 28% | 0.52 | 3 + 2 = 5 |
+| D | 19 | 24% | 0.43 | **4 + 3 = 7** |
 
-论文末尾声明使用了 ChatGPT 和 GitHub Copilot。
+比例制淘汰 B，名次制淘汰 D。B 与 D 的观众份额相差 18 个百分点，换成名次后只差一位。这个差异改变了两人的淘汰顺序。
 
-## 原始 Notebook
+<details>
+<summary>用公开计分函数复算示例</summary>
 
-| 文件 | 阅读重点 |
-|---|---|
-| [q1_vote_inversion.ipynb](notebooks/q1_vote_inversion.ipynb) | 从周评分矩阵和淘汰名单构造约束，采样观众票份额，回放不同规则。后续单元还保留多个分析版本 |
-| [q3_factor_analysis.ipynb](notebooks/q3_factor_analysis.ipynb) | 舞伴与选手特征分析，包含岭回归等方法 |
-| [q4_dynamic_scoring.ipynb](notebooks/q4_dynamic_scoring.ipynb) | 与 Code1 前半部分共享大部分方法，保留当时的独立工作本 |
-| [q2_rule_comparison.ipynb](notebooks/q2_rule_comparison.ipynb) | 模拟观众投票并比较规则，包含构造的票数 |
-| [q3_lmm_cox.ipynb](notebooks/q3_lmm_cox.ipynb) | 解析比赛持续时间、事件状态及选手特征 |
+从仓库根目录运行，依赖见 [requirements.txt](requirements.txt)。该示例直接调用两种规则，无需原始比赛数据。
 
-在 Jupyter 中打开 `notebooks/` 下相应文件，将自行取得的 COMAP 赛题数据 `2026_MCM_Problem_C_Data.csv` 放在工作目录。代码涉及 pandas、NumPy、SciPy、Matplotlib、seaborn、scikit-learn 和 statsmodels。多个单元重复定义同名函数，按各自实验段阅读，后执行的定义会覆盖之前的定义。
+```python
+import numpy as np
+from src.q2_rule_comparison import eliminate_under_percentage, eliminate_under_rank
 
-这些是团队工作本。归档时清除了单元输出、执行计数和环境元数据，保留原代码。采样中已经使用的淘汰名单只能用于检查一致性。要衡量预测能力，需要留出未参与约束构建的比赛周。
+judges = np.array([30, 27, 24, 19])
+fans = np.array([0.42, 0.06, 0.28, 0.24])
+by_share, totals = eliminate_under_percentage(judges, fans)
+by_rank, ranks = eliminate_under_rank(judges, fans)
+np.testing.assert_allclose(totals, [0.72, 0.33, 0.52, 0.43])
+np.testing.assert_array_equal(ranks, [2, 6, 5, 7])
+assert (by_share, by_rank) == (1, 3)
+print("ABCD"[by_share], "ABCD"[by_rank])
+```
+
+</details>
+
+## 公开代码与论文方法
+
+[公开脚本](src)整理了四个分析环节，[五份 Notebook](notebooks)包含 [Metropolis-Hastings 采样](notebooks/q1_vote_inversion.ipynb)与[混合效应和生存分析](notebooks/q3_lmm_cox.ipynb)等早期探索。下表对照 Python 脚本与论文采用的方法。
+
+| 任务 | 仓库中的实现 | 论文方法 |
+|---|---|---|
+| 估计观众票份额 | [约束优化](src/q1_vote_inversion.py#L371-L410)结合上一周份额与评委分构造先验，使用 L2、最大熵或软排名求解 | 分层贝叶斯状态空间模型与 Metropolis 采样 |
+| 比较淘汰规则 | [逐周回放](src/q2_rule_comparison.py#L279-L365)单人淘汰周，比较比例制、名次制及评委挽救规则 | 固定观众份额的反事实蒙特卡洛模拟 |
+| 分析选手与舞伴因素 | [多元线性回归](src/q3_factor_analysis.py#L367-L400)、相关分析和分组方差分析 | 线性混合模型与 Cox 比例风险模型 |
+| 调整评分权重 | [按周设置观众权重](src/q4_dynamic_scoring.py#L140-L183)，前三周 60%，第 4–6 周 50%，第 7 周起 40% | 对数阻尼与时间衰减 |
+
+反事实比较假定计分规则变化后观众仍按原比例投票。它衡量规则本身对淘汰结果的影响，未涵盖观众得知新规则后的行为变化。
+
+## 论文报告的结果
+
+论文中的 Metropolis 采样共迭代 12,000 次，舍弃前 3,000 次，每 5 次保留一次。以下为团队论文报告值，尚未用公开脚本复现。
+
+| 指标 | 论文报告值 | 解读 |
+|---|---:|---|
+| 淘汰结果一致率 | 98.4% | 淘汰名单已作为似然的硬约束，只有符合历史记录的样本才被保留。该值衡量一致性，不能解释为独立预测准确率。 |
+| 有效样本量 | 均大于 400 | 考虑自相关后评估 MCMC 采样效率。 |
+| 舞伴差异解释的技术分方差占比 | 11.1% | 来自线性混合模型的方差分解。 |
+| 平均技术分每高 1 分的淘汰风险比 | 约 0.18 | Cox 模型估计的条件关联。 |
+| 技术实力前三选手的挽救率 | 提高 14.92% | 论文对新评分机制的模拟比较。 |
+| 排名与技术实力的相关性 | 提高 2.69% | 论文对新评分机制的模拟比较。 |
+
+团队论文末尾声明使用了 ChatGPT 和 GitHub Copilot。
+
+## 数据与运行
+
+1. 安装[依赖](requirements.txt)，自行取得 COMAP 赛题文件 `2026_MCM_Problem_C_Data.csv`。在数据副本中运行，脚本会生成 CSV 和图表。
+2. 先将四个脚本的 `DATA_DIR` 指向本地数据目录。第一问还需将 `CSV_PATH` 的第二个参数改成文件名，去掉原来的绝对路径。部分脚本导入时会切换工作目录。
+3. 运行 `python src/q1_vote_inversion.py` 生成 `Q1_fan_votes_all_seasons.csv`，再依次运行其余三个脚本。各分析环节的输出分别包括规则对照、选手特征和评分指标。
+4. 在 Jupyter 中查看[早期探索记录](notebooks/README.md)时，按实验段执行。部分单元格重复定义函数，后执行的定义会覆盖先前版本。
