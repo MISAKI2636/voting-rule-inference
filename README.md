@@ -1,12 +1,18 @@
 # 从淘汰记录估计观众票份额 · 反事实规则比较
 
-**2026 MCM Problem C · Honorable Mention**　团队项目，我参与建模与结果讨论。
+**中文摘要**　观众投票未公开，团队利用评委分数和淘汰记录约束可能的投票份额。固定选手、评委分和观众支持率后，分别按比例制与名次制回放比赛，分析评分规则对淘汰人选的影响。
 
-比赛公开评委分数和淘汰名单，观众票数不可见。团队用历史淘汰结果约束可能的投票分布，再固定同一组选手、评委分和观众票份额，替换计分规则，比较淘汰人选的变化。
+**Abstract**　The team estimated unobserved audience vote shares from judges’ scores and recorded eliminations. Counterfactual replays hold the contestants, scores and estimated votes fixed while switching between percentage-based and rank-based rules. This isolates the mechanical effect of the scoring rule under a fixed-vote assumption.
+
+**2026 MCM Problem C · Honorable Mention**　团队项目，我参与建模与结果讨论。
 
 [票份额反演](src/q1_vote_inversion.py#L371-L410) · [规则对照](src/q2_rule_comparison.py#L175-L204) · [因素分析](src/q3_factor_analysis.py) · [动态评分](src/q4_dynamic_scoring.py) · [探索笔记](notebooks/README.md)
 
-## 同一组票数下的两种结果
+## 实验结果 · 计分规则对照
+
+![同一组合成输入下，比例制淘汰 B，名次制淘汰 D。](docs/figures/voting-rules.png)
+
+**比例制淘汰 B，名次制淘汰 D。** 这组四人合成示例中，B 与 D 的观众票份额相差 18 个百分点，在观众排名中只差一位。名次制舍去了票数差距，改变了最终的淘汰顺序。
 
 以下为四名选手的**合成示例**。评委总分恰好为 100。比例制相加两类份额，合计最低者淘汰。名次制相加两项排名，名次和最大者淘汰。
 
@@ -16,8 +22,6 @@
 | B | 27 | 6% | **0.33** | 2 + 4 = 6 |
 | C | 24 | 28% | 0.52 | 3 + 2 = 5 |
 | D | 19 | 24% | 0.43 | **4 + 3 = 7** |
-
-比例制淘汰 B，名次制淘汰 D。B 与 D 的观众份额相差 18 个百分点，换成名次后只差一位。这个差异改变了两人的淘汰顺序。
 
 <details>
 <summary>用公开计分函数复算示例</summary>
@@ -40,7 +44,7 @@ print("ABCD"[by_share], "ABCD"[by_rank])
 
 </details>
 
-## 公开代码与论文方法
+## 技术方案 · 投票反演与反事实模拟
 
 [公开脚本](src)整理了四个分析环节，[五份 Notebook](notebooks)包含 [Metropolis-Hastings 采样](notebooks/q1_vote_inversion.ipynb)与[混合效应和生存分析](notebooks/q3_lmm_cox.ipynb)等早期探索。下表对照 Python 脚本与论文采用的方法。
 
@@ -53,7 +57,7 @@ print("ABCD"[by_share], "ABCD"[by_rank])
 
 反事实比较假定计分规则变化后观众仍按原比例投票。它衡量规则本身对淘汰结果的影响，未涵盖观众得知新规则后的行为变化。
 
-## 论文报告的结果
+### 论文报告的结果
 
 论文中的 Metropolis 采样共迭代 12,000 次，舍弃前 3,000 次，每 5 次保留一次。以下为团队论文报告值，尚未用公开脚本复现。
 
@@ -67,6 +71,21 @@ print("ABCD"[by_share], "ABCD"[by_rank])
 | 排名与技术实力的相关性 | 提高 2.69% | 论文对新评分机制的模拟比较。 |
 
 团队论文末尾声明使用了 ChatGPT 和 GitHub Copilot。
+
+## 代码结构
+
+| 路径 | 职责 |
+|---|---|
+| [src/q1_vote_inversion.py](src/q1_vote_inversion.py) | 从每周评委分和淘汰约束估计票份额 |
+| [src/q2_rule_comparison.py](src/q2_rule_comparison.py) | 固定输入，切换淘汰规则，汇总各周分歧 |
+| [src/q3_factor_analysis.py](src/q3_factor_analysis.py) | 整理选手与舞伴特征，执行回归和分组分析 |
+| [src/q4_dynamic_scoring.py](src/q4_dynamic_scoring.py) | 按比赛阶段调整权重并回放赛果 |
+| [notebooks](notebooks/README.md) | 五份团队探索记录，含采样、混合效应与生存分析 |
+
+## 技术栈
+
+- **建模与统计**　Python、NumPy、pandas、SciPy、scikit-learn、statsmodels。
+- **分析与制图**　Jupyter Notebook、Matplotlib、seaborn。
 
 ## 数据与运行
 
